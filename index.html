@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#104fbc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Medico">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src 'self'; frame-src 'self' about: blob:; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="manifest" href="./medico.webmanifest">
+<title>Medico | Odblokuj</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fb;color:#10274c;font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+[hidden]{display:none!important}main{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 22px)}
+article{width:min(100%,420px);min-width:0;padding:clamp(18px,5vw,32px);border:1px solid #d4e1f3;border-radius:24px;background:white}
+h1{font-size:26px;letter-spacing:-.8px;margin:22px 0 6px}p{font-size:15px;color:#405a79;margin:6px 0 14px}
+header{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;color:#104fbc;letter-spacing:-.5px}
+label{display:block;margin:16px 0 6px;font-size:14px;font-weight:600}
+input,button{font:inherit;color:inherit;padding:12px;border-radius:12px;border:1px solid #b6c7e2;background:white;width:100%;min-width:0}
+input[type=file]{font-size:14px;padding:10px}input::file-selector-button{margin-right:8px;background:#edf5ff;border:0;padding:9px;color:#174c9f;border-radius:8px}
+button{background:#104fbc;border-color:#104fbc;color:white;font-weight:600;margin:16px 0;cursor:pointer}
+button:disabled{opacity:.56}button.link,summary{cursor:pointer;background:none;border:none;color:#114fa6;font-size:14px;text-align:left;padding:8px 0;margin:0}
+details{border-top:1px solid #e2eaf4;padding-top:6px}details p,small{font-size:13px;display:block;color:#47617d}
+#status{color:#993813}#work{position:fixed;inset:0;display:flex;flex-direction:column;background:white;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#toolbar{display:flex;align-items:center;justify-content:space-between;background:#104fbc;padding:0 14px;color:white;font-size:13px;min-height:42px}
+#toolbar button{font-size:14px;padding:9px 0;margin:0;width:auto;color:white}
+iframe{flex:1;min-height:0;border:0;width:100%}
+@media print{#toolbar{display:none}}
+</style>
+</head>
+<body>
+<main id="gate">
+<article>
+<header><svg width="42" height="42" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="23" fill="#104fbc"/><path d="M12 53H30L39 29L51 75L62 43L68 53H88" stroke="white" fill="none" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg> Medico</header>
+<h1 id="heading">Aktywuj na urządzeniu</h1>
+<p id="intro">Wybierz prywatny pakiet Medico i ustaw własne hasło. Następnym razem wystarczy hasło, bez konta Google.</p>
+<form id="access">
+<div id="first"><label for="bundle">Plik Medico-0.4.medicoapp</label><input id="bundle" type="file"><small>Pakiet aplikacji, nie plik przypadku. Nie udostępniaj go innym osobom.</small></div>
+<input autocomplete="username" value="Medico" readonly hidden>
+<label for="pass">Hasło aplikacji</label><input id="pass" type="password" required minlength="12" maxlength="180" autocomplete="new-password">
+<div id="repeat"><small>Minimum 12 znaków. Użyj osobnego hasła, które możesz zapisać w menedżerze haseł.</small><label for="again">Powtórz hasło</label><input id="again" type="password" maxlength="180" autocomplete="new-password"></div>
+<p id="status" role="alert"></p><button id="enter" type="submit">Aktywuj i otwórz</button></form>
+<details><summary>Jak uruchamiać z ikony na iPhonie?</summary><p>Na stronie HTTPS w Safari wybierz Udostępnij → Do ekranu głównego → Otwórz jako aplikację www → Dodaj. Następnie otwórz ikonę i dopiero tam wybierz pakiet oraz ustaw hasło. Wersja plikowa nie instaluje ikony.</p></details>
+<details><summary>Co jest zapisywane?</summary><p>Tylko aplikacja zaszyfrowana na urządzeniu. Przypadki zapisuj osobno jako pliki .medico. Oryginalny pakiet umożliwia ponowną aktywację, zabezpiecz go poza urządzeniem. Po usunięciu danych witryny aktywacja będzie konieczna ponownie.</p><button class="link" id="remove" hidden>Usuń aktywację z tego urządzenia</button></details>
+<small id="offline"></small><small>Medico 0.4 · Tylko dane syntetyczne</small>
+</article></main>
+<div id="work" hidden><div id="toolbar">Tryb testowy · Medico 0.4<button id="lock">Zablokuj</button></div></div>
+<script>
+const dig='GvmN183x8fC39qVyEB3sbLb84+Rkf0ZYEF+yh21PgSk=',store='medico.install.1.'+location.pathname.replace(/index\.html$/,'')
+const $=id=>document.getElementById(id)
+const un64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0))
+function b64(bytes){let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s)}
+const check=async bytes=>b64(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)))===dig
+let record=null,active=null
+try{record=JSON.parse(localStorage.getItem(store))}catch{}
+function display(){
+ $('first').hidden=$('repeat').hidden=!!record
+ $('remove').hidden=!record||!!active
+ $('pass').autocomplete=record?'current-password':'new-password'
+ $('heading').textContent=record?'Odblokuj Medico':'Aktywuj na urządzeniu'
+ $('intro').textContent=record?'Wpisz hasło ustawione na tym urządzeniu.':'Wybierz prywatny pakiet i ustaw hasło. Przy kolejnym uruchomieniu nie potrzebujesz konta Google.'
+ $('enter').textContent=record?'Odblokuj':'Aktywuj i otwórz'
+ $('access').reset()
+ $('status').textContent=''
+}
+display()
+async function key(pass,salt){
+ const source=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},source,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+$('access').onsubmit=async e=>{
+ e.preventDefault()
+ if(!crypto.subtle)return $('status').textContent='Wymagana jest bezpieczna strona HTTPS lub przeglądarka z Web Crypto.'
+ const pass=$('pass').value
+ const fail=t=>{$('status').textContent=t}
+ if(pass.trim().length<12)return fail('Hasło musi mieć minimum 12 znaków.')
+ if(!record&&$('again').value!==pass)return fail('Hasła nie są identyczne.')
+ $('enter').disabled=true;fail('Otwieranie…')
+ try{
+ let buf
+ if(!record){
+ const file=$('bundle').files[0]
+ if(!file||file.size>2000000)return fail('Wybierz pakiet .medicoapp z prywatnej kopii.')
+ buf=await file.arrayBuffer()
+ if(!await check(buf))return fail('Nieprawidłowy pakiet lub inna wersja. Wybierz oryginalny plik Medico-0.4.medicoapp.')
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12))
+ const payload=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(pass,salt),buf)
+ const item={salt:b64(salt),iv:b64(iv),data:b64(new Uint8Array(payload))}
+ try{localStorage.setItem(store,JSON.stringify(item))}catch{return fail('Nie zapisano aktywacji. Włącz pamięć witryny i sprawdź wolne miejsce.')}
+ record=item
+ }else{
+ buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(record.iv)},await key(pass,un64(record.salt)),un64(record.data))
+ if(!await check(buf))return fail('Inna wersja pakietu. Do aktywacji potrzebny będzie aktualny plik.')
+ }
+ if(!active){
+ active=document.createElement('iframe')
+ active.title='Medico · analiza przypadku'
+ active.sandbox='allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox allow-modals allow-forms'
+ active.srcdoc=new TextDecoder().decode(buf)
+ $('work').append(active)
+ }
+ $('gate').hidden=true;$('work').hidden=false;display()
+ }catch{fail('Nie udało się odblokować. Sprawdź hasło i pamięć urządzenia.')}
+ finally{$('enter').disabled=false}
+}
+function lock(){
+ if(!active||$('work').hidden)return
+ $('work').hidden=true;$('gate').hidden=false;display()
+ $('intro').textContent='Formularz pozostaje w pamięci do zamknięcia aplikacji. Odblokuj, aby wrócić.'
+}
+$('lock').onclick=lock
+let away
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)away=Date.now()
+ else if(away&&Date.now()-away>60000)lock()
+})
+window.addEventListener('pagehide',lock)
+$('remove').onclick=()=>{if(!active&&confirm('Usunąć lokalną aktywację? Do ponownego uruchomienia potrzebny będzie prywatny pakiet.')){localStorage.removeItem(store);record=null;display()}}
+if(location.protocol!=='file:'&&'serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('offline').textContent='Ekran startowy jest gotowy offline.').catch(()=>$('offline').textContent='Nie potwierdzono pracy offline.')
+}
+</script></body></html>
