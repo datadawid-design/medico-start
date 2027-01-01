@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Medico">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src 'self'; frame-src 'self' about: blob:; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src 'self'; frame-src 'self' about: blob:; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; connect-src https://raw.githubusercontent.com/datadawid-design/medico-start/refs/heads/main/.github/mobile.dat; form-action 'none'; base-uri 'none'">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="manifest" href="./medico.webmanifest">
 <title>Medico | Odblokuj</title>
@@ -26,6 +26,31 @@ details{border-top:1px solid #e2eaf4;padding-top:6px}details p,small{font-size:1
 #status{color:#993813}#work{position:fixed;inset:0;display:flex;flex-direction:column;background:white;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 #toolbar{display:flex;align-items:center;justify-content:space-between;background:#104fbc;padding:0 14px;color:white;font-size:13px;min-height:42px}
 #toolbar button{font-size:14px;padding:9px 0;margin:0;width:auto;color:white}
+#toolbar{background:#103f86;gap:8px;padding:3px 12px;min-height:57px}
+#toolbar button{background:transparent;min-height:44px;padding:4px 0;border:none;line-height:1.25}
+#toolbar #openHistory{display:grid;gap:3px;text-align:left;font-variant-numeric:tabular-nums}
+#toolbar #openHistory span:first-child{font-size:11px;letter-spacing:.15px;color:#dbeaff}
+#toolbar #openHistory span:last-child{font-size:13px}
+#toolbar #refresh{background:#fff;color:#104a9d;border-radius:10px;padding:6px 10px;font-size:13px}
+#toolbar #lock{font-size:13px}
+#mpNotice{font-size:13px;padding:7px 12px;margin:0;color:#234670;background:#eaf3ff}
+#mpNotice[data-alert=yes]{color:#82340b;background:#fff0dc;border-bottom:1px solid #f3d3b2}
+#updates{width:min(540px,95vw);max-height:85vh;max-height:85dvh;box-sizing:border-box;border:none;border-radius:18px;color:#10274c;padding:0;overflow:auto;overscroll-behavior:contain}
+#updates::backdrop{background:#08193670}
+#updates header{display:flex;position:sticky;top:0;justify-content:space-between;background:white;padding:12px 18px 10px;border-bottom:1px solid #dce5f2}
+#updates h2{font-size:19px;letter-spacing:-.3px;margin:0}
+#updates header button{width:auto;margin:0;padding:10px;background:#eef4ff;color:#114c9a;font-size:14px;border:0}
+#updates .inside{padding:16px 18px 22px}
+#updates h3{font-size:16px;margin:18px 0 10px}
+#updates details{padding-block:6px}
+#updates summary{font-weight:600}
+#updates ul{padding-left:18px;margin:8px 0}
+#updates li{margin:8px 0;font-size:14px;overflow-wrap:anywhere}
+#updates a{color:#104fbc;text-underline-offset:3px}
+#updates .stamp{padding:12px;border-radius:12px;background:#f0f6ff;margin:0 0 12px;font-size:14px}
+#updates .stamp p{font-size:13px;margin:4px 0}
+#updates #refreshInside{margin:0 0 10px}
+@media(max-width:374px){#toolbar{padding-inline:8px;gap:7px}#toolbar #refresh{max-width:112px;font-size:12px}#toolbar #openHistory span:first-child{font-size:10px}#toolbar #lock{font-size:12px}}
 iframe{flex:1;min-height:0;border:0;width:100%}
 @media print{#toolbar{display:none}}
 </style>
@@ -43,14 +68,430 @@ iframe{flex:1;min-height:0;border:0;width:100%}
 <div id="repeat"><small>Minimum 12 znaków. Użyj osobnego hasła, które możesz zapisać w menedżerze haseł.</small><label for="again">Powtórz hasło</label><input id="again" type="password" maxlength="180" autocomplete="new-password"></div>
 <p id="status" role="alert"></p><button id="enter" type="submit">Aktywuj i otwórz</button></form>
 <details><summary>Jak uruchamiać z ikony na iPhonie?</summary><p>Na stronie HTTPS w Safari wybierz Udostępnij → Do ekranu głównego → Otwórz jako aplikację www → Dodaj. Następnie otwórz ikonę i dopiero tam wybierz pakiet oraz ustaw hasło. Wersja plikowa nie instaluje ikony.</p></details>
-<details><summary>Co jest zapisywane?</summary><p>Tylko aplikacja zaszyfrowana na urządzeniu. Przypadki zapisuj osobno jako pliki .medico. Oryginalny pakiet umożliwia ponowną aktywację, zabezpiecz go poza urządzeniem. Po usunięciu danych witryny aktywacja będzie konieczna ponownie.</p><button class="link" id="remove" hidden>Usuń aktywację z tego urządzenia</button></details>
+<details><summary>Co jest zapisywane?</summary><p>Zaszyfrowana aplikacja, zaszyfrowany indeks publicznych odnośników MP i daty synchronizacji. Aktualizacja nie wysyła formularza ani haseł. Przypadki zapisuj osobno jako pliki .medico. Oryginalny pakiet umożliwia ponowną aktywację, zabezpiecz go poza urządzeniem. Po usunięciu danych witryny aktywacja będzie konieczna ponownie.</p><button class="link" id="remove" hidden>Usuń aktywację z tego urządzenia</button></details>
+<small id="gateDate" hidden></small>
 <small id="offline"></small><small>Medico 0.4 · Tylko dane syntetyczne</small>
 </article></main>
-<div id="work" hidden><div id="toolbar">Tryb testowy · Medico 0.4<button id="lock">Zablokuj</button></div></div>
+<div id="work" hidden>
+<div id="toolbar">
+ <button id="openHistory" aria-haspopup="dialog"><span>MP · Historia zmian</span><span id="indexDate">…</span></button>
+ <button id="refresh">Sprawdź aktualizacje</button><button id="lock">Zablokuj</button>
+</div>
+<p id="mpNotice" role="status" hidden></p>
+<dialog id="updates" aria-labelledby="updateTitle">
+ <header><h2 id="updateTitle">Historia zmian MP</h2><button id="closeHistory">Zamknij</button></header>
+ <div class="inside">
+ <div class="stamp" id="syncDetails" role="status"></div>
+ <button id="refreshInside">Sprawdź aktualizacje</button>
+ <small>Niedziela od 05:17 UTC. Telefon pobiera dostępne wydanie przy uruchomieniu lub powrocie do aplikacji. Dostęp offline dotyczy listy, nie pełnych tekstów.</small>
+ <h3>Publikacje i wytyczne do sprawdzenia</h3>
+ <p>To zmiany na publicznych listach MP, nie data publikacji ani zatwierdzenia wytycznych. Etykiety pochodzą z adresów. Reguły diagnostyczne i dawki nie zmieniają się automatycznie.</p>
+ <div id="syncRuns"></div>
+ <h3>Stan poszczególnych działów</h3><div id="syncSections"></div>
+ </div>
+</dialog>
+</div>
 <script>
 const dig='GvmN183x8fC39qVyEB3sbLb84+Rkf0ZYEF+yh21PgSk=',store='medico.install.1.'+location.pathname.replace(/index\.html$/,'')
 const $=id=>document.getElementById(id)
 const un64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0))
+// Bundled in the activation screen. Only the public-list index crosses into the app, never the reverse.
+const indexSync = (() => {
+  const endpoint =
+    'https://raw.githubusercontent.com/datadawid-design/medico-start/refs/heads/main/.github/mobile.dat';
+  const catalog = [
+    [
+      'internal',
+      'Aktualizacje podręcznika',
+      'https://www.mp.pl/interna/aktualnosci/aktualizacje-podrecznika',
+    ],
+    ['cardio', 'Kardiologia', 'https://kardiologia.mp.pl/'],
+    ['sugar', 'Diabetologia', 'https://diabetologia.mp.pl/'],
+    ['kidney', 'Nefrologia', 'https://www.mp.pl/nefrologia/'],
+    ['lung', 'Pulmonologia', 'https://www.mp.pl/pulmonologia/'],
+    ['portal', 'Portal MP', 'https://www.mp.pl/'],
+  ];
+  const week = 7 * 86400000,
+    initial = '2026-12-31T15:53:01.749Z';
+  const encode = (s) => new TextEncoder().encode(s);
+  const name = store + '.mp.v1',
+    stampKey = name + '.date';
+  let secret,
+    state,
+    busy = false,
+    feedback = '',
+    retry = false,
+    nextTry = 0,
+    attempt = 0;
+  const shown = () => !$('work').hidden;
+  const full = () => state?.lastFull || initial;
+  const time = (t) =>
+    t
+      ? new Date(t).toLocaleString('pl-PL', {
+          timeZone: 'Europe/Warsaw',
+          dateStyle: 'short',
+          timeStyle: 'short',
+        })
+      : 'brak';
+  const day = (t) =>
+    new Date(t).toLocaleDateString('pl-PL', {
+      timeZone: 'Europe/Warsaw',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
+  const stale = () => Date.now() - Date.parse(full()) > week;
+  function due(now) {
+    const d = new Date(now),
+      start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - d.getUTCDay(), 5, 17);
+    return start > now ? start - week : start;
+  }
+  function validDate(s) {
+    return (
+      typeof s === 'string' && Number.isFinite(Date.parse(s)) && Date.parse(s) <= Date.now() + 300000
+    );
+  }
+  function validLink(k, url) {
+    const entry = catalog.find(([id]) => id === k);
+    return (
+      entry &&
+      typeof url === 'string' &&
+      url.length < 460 &&
+      url.startsWith(entry[2]) &&
+      /^https:\/\/(?:www|diabetologia|kardiologia)\.mp\.pl\/[a-z0-9/_-]+\/\d{5,8},[a-z0-9_-]+\/?$/i.test(
+        url,
+      )
+    );
+  }
+  async function read(blob) {
+    if (blob.length < 30 || blob.length > 2000000) throw Error();
+    const clear = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: blob.slice(0, 12), additionalData: encode('medico-mp-list/1') },
+      secret,
+      blob.slice(12),
+    );
+    const x = JSON.parse(new TextDecoder().decode(clear));
+    if (
+      x.version !== 1 ||
+      !validDate(x.checked) ||
+      !validDate(x.lastFull) ||
+      x.lastFull > x.checked ||
+      x.lastFull < initial ||
+      !Array.isArray(x.sections) ||
+      x.sections.length !== catalog.length ||
+      !Array.isArray(x.history) ||
+      x.history[0]?.at !== x.checked ||
+      x.history.length > 16
+    )
+      throw Error();
+    for (const [id, title, base] of catalog) {
+      const s = x.sections.find((s) => s.key === id);
+      if (
+        !s ||
+        typeof s.ok !== 'boolean' ||
+        !validDate(s.success) ||
+        s.success > x.checked ||
+        s.success < x.lastFull ||
+        (s.ok && s.success !== x.checked) ||
+        !s.items?.length ||
+        s.items.length > 60 ||
+        s.changes.length > 32 ||
+        ![...s.items, ...s.changes].every((i) => validLink(id, i.url))
+      )
+        throw Error();
+      s.name = title;
+      s.base = base;
+    }
+    if (x.sections.every((s) => s.ok) !== (x.lastFull === x.checked)) throw Error();
+    for (const run of x.history)
+      if (
+        !validDate(run.at) ||
+        run.at > x.checked ||
+        !Number.isInteger(run.count) ||
+        run.count < 0 ||
+        run.count > 6 ||
+        !Array.isArray(run.diff) ||
+        run.diff.length > 192 ||
+        !run.diff.every((item) => validLink(item.key, item.url))
+      )
+        throw Error();
+    return x;
+  }
+  function el(tag, text, parent) {
+    const node = document.createElement(tag);
+    if (text !== null) node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+  function list(parent, items) {
+    const ul = el('ul', null, parent);
+    for (const row of items) {
+      const name = catalog.find(([id]) => id === row.key)?.[1];
+      const slug = row.url.split(',')[1].replace(/\/$/, '').replaceAll('-', ' ');
+      const isGuide = /wytyczn|zaleceni|rekomendac|stanowisko|konsensus/i.test(slug);
+      const li = el('li', null, ul);
+      el(
+        'small',
+        [name, isGuide ? 'Możliwe wytyczne' : null, row.change].filter(Boolean).join(' · '),
+        li,
+      );
+      const a = el('a', slug, li);
+      a.href = row.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+  }
+  function historyView() {
+    const runs = $('syncRuns'),
+      sections = $('syncSections');
+    runs.replaceChildren();
+    sections.replaceChildren();
+    if (!state) {
+      el('p', 'Brak pobranych wydań. Wbudowana lista jest dostępna w Źródłach.', runs);
+      return;
+    }
+    for (const [i, run] of state.history.entries()) {
+      const item = el('details', null, runs);
+      el(
+        'summary',
+        time(run.at) +
+          ' · ' +
+          run.count +
+          '/6 · ' +
+          (run.baseline ? 'punkt wyjścia' : run.diff.length + ' zmian'),
+        item,
+      );
+      if (run.diff.length) list(item, run.diff);
+      else
+        el(
+          'p',
+          run.baseline
+            ? 'Pierwszy indeks.'
+            : run.count === 0
+              ? 'Nie udało się odczytać źródeł.'
+              : 'Nie wykryto nowych ani zmienionych adresów w odczytanych działach.',
+          item,
+        );
+      item.open = i === 0;
+    }
+    for (const s of state.sections) {
+      const box = el('details', null, sections);
+      el(
+        'summary',
+        s.name + ' · ' + (s.ok ? 'odczytano' : 'brak odczytu') + ' · ' + s.items.length,
+        box,
+      );
+      el('p', 'Ostatni udany odczyt: ' + time(s.success), box);
+      list(box, s.items);
+    }
+  }
+  function gateDate() {
+    let date;
+    try {
+      date = localStorage.getItem(stampKey);
+    } catch {}
+    const t = validDate(date) ? date : initial;
+    $('gateDate').textContent =
+      'Ostatnia pełna aktualizacja MP: ' +
+      day(t) +
+      (Date.now() - Date.parse(t) > week ? ' · Indeks starszy niż 7 dni' : '');
+    try {
+      $('gateDate').hidden = !localStorage.getItem(store);
+    } catch {}
+  }
+  function paint() {
+    const count = state?.sections.filter((s) => s.ok).length;
+    $('indexDate').textContent = day(full()) + ' ›';
+    $('openHistory').setAttribute(
+      'aria-label',
+      'Historia zmian MP. Ostatnia pełna aktualizacja: ' + time(full()),
+    );
+    const warning = stale() ? 'Nieaktualny indeks MP: ponad 7 dni bez pełnej aktualizacji.' : '';
+    const partial =
+      state && count !== 6
+        ? 'Odczytano ' + count + '/6 działów. Pozostałe zachowano z poprzedniej wersji.'
+        : '';
+    const status = [warning, partial, busy ? 'Sprawdzanie aktualizacji…' : feedback]
+      .filter(Boolean)
+      .join(' ');
+    $('mpNotice').textContent = status;
+    $('mpNotice').hidden = !status;
+    $('mpNotice').dataset.alert = warning || partial || retry ? 'yes' : 'no';
+    for (const id of ['refreshInside', 'refresh']) $(id).disabled = busy;
+    const box = $('syncDetails');
+    box.replaceChildren();
+    el('strong', 'Pełna aktualizacja: ' + time(full()), box);
+    el('p', 'Ostatnia kontrola źródeł: ' + time(state?.checked || initial), box);
+    el('p', 'Próba na tym urządzeniu: ' + time(attempt), box);
+    if (status) el('p', status, box);
+    gateDate();
+  }
+  // The private 0.4 edition already reads data-mp-index when the source dialog opens.
+  // This one-way bridge leaves the active case, image and local password session untouched.
+  function attach(html) {
+    const listener = function () {
+      window.addEventListener('message', (event) => {
+        if (
+          event.source !== window.parent ||
+          event.data?.tag !== 'medico-mp-index-v1' ||
+          typeof event.data.value !== 'string'
+        )
+          return;
+        const first = document.querySelector('#mpDigest');
+        if (document.body.dataset.mpIndex === event.data.value) return;
+        document.body.dataset.mpIndex = event.data.value;
+        if (first && document.querySelector('#modal[open]')) {
+          const wasOpen = first.open;
+          document.getElementById('sources')?.click();
+          const updated = document.querySelector('#mpDigest');
+          if (updated) updated.open = wasOpen;
+        }
+      });
+    };
+    return html.replace('</body>', () => '<script>(' + listener.toString() + ')()<\/script></body>');
+  }
+  function deliver() {
+    if (!state || !active?.contentWindow) return;
+    const value = encodeURIComponent(
+      JSON.stringify({ checked: state.checked, sections: state.sections }),
+    );
+    active.contentWindow.postMessage({ tag: 'medico-mp-index-v1', value }, '*');
+  }
+  function failed() {
+    retry = true;
+    nextTry = Date.now() + 15 * 60000;
+    feedback = 'Nie udało się zsynchronizować. Zachowano dotychczasowy indeks.';
+    paint();
+  }
+  async function refresh(manual = false, force = false) {
+    if (!secret || busy || !shown()) return;
+    const now = Date.now();
+    if (!manual && !force && now < nextTry) {
+      paint();
+      return;
+    }
+    if (!navigator.onLine) {
+      attempt = now;
+      nextTry = now + 15 * 60000;
+      feedback = 'Offline. Korzystasz z ostatniej dostępnej listy.';
+      retry = true;
+      paint();
+      return;
+    }
+    busy = true;
+    attempt = now;
+    paint();
+    const controller = new AbortController(),
+      timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(endpoint, {
+        cache: 'no-store',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        redirect: 'error',
+        signal: controller.signal,
+      });
+      if (!response.ok || Number(response.headers.get('content-length')) > 2000000) throw Error();
+      const blob = new Uint8Array(await response.arrayBuffer());
+      const fresh = await read(blob);
+      if (
+        state &&
+        (fresh.checked < state.checked ||
+          fresh.lastFull < state.lastFull ||
+          fresh.sections.some((s) => s.success < state.sections.find((v) => v.key === s.key).success))
+      )
+        throw Error();
+      const changed = !state || state.checked !== fresh.checked;
+      if (changed) {
+        localStorage.setItem(name, b64(blob));
+        state = fresh;
+        try {
+          localStorage.setItem(stampKey, state.lastFull);
+        } catch {}
+        historyView();
+        deliver();
+      }
+      const pending = Date.parse(state.checked) < due(now);
+      retry = pending || state.lastFull !== state.checked || stale();
+      nextTry = retry ? now + 15 * 60000 : Math.min(now + 3600000, due(now) + week);
+      feedback = pending
+        ? 'Niedzielne wydanie jeszcze nie dotarło. Spróbuję ponownie.'
+        : state.lastFull !== state.checked
+          ? ''
+          : manual
+            ? changed
+              ? 'Pobrano aktualizację MP.'
+              : 'Masz najnowsze dostępne wydanie.'
+            : '';
+    } catch {
+      failed();
+    } finally {
+      clearTimeout(timer);
+      busy = false;
+      paint();
+    }
+  }
+  async function open(buf) {
+    if (!secret) {
+      const material = await crypto.subtle.importKey('raw', buf, 'HKDF', false, ['deriveKey']);
+      secret = await crypto.subtle.deriveKey(
+        {
+          name: 'HKDF',
+          hash: 'SHA-256',
+          salt: encode('medico-sync-v1'),
+          info: encode('mp-public-url-index'),
+        },
+        material,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt'],
+      );
+      try {
+        const cached = localStorage.getItem(name);
+        if (cached) state = await read(un64(cached));
+      } catch {
+        feedback = 'Nie odczytano kopii lokalnej. Dostępna lista wbudowana.';
+      }
+      historyView();
+      deliver();
+    }
+    paint();
+    await refresh(false, true);
+  }
+  function remove() {
+    localStorage.removeItem(name);
+    localStorage.removeItem(stampKey);
+    gateDate();
+  }
+  for (const id of ['refresh', 'refreshInside']) $(id).onclick = () => refresh(true);
+  $('openHistory').onclick = () => {
+    paint();
+    $('updates').showModal();
+  };
+  $('closeHistory').onclick = () => $('updates').close();
+  window.addEventListener('online', () => refresh(false, true));
+  window.addEventListener('offline', () => {
+    if (shown()) {
+      feedback = 'Offline. Korzystasz z ostatniej dostępnej listy.';
+      paint();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && shown()) refresh(false, true);
+  });
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted && shown()) refresh(false, true);
+  });
+  setInterval(() => {
+    if (!document.hidden && shown()) {
+      paint();
+      refresh();
+    }
+  }, 60000);
+  gateDate();
+  return { open, attach, deliver, failed, remove };
+})();
+
 function b64(bytes){let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s)}
 const check=async bytes=>b64(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)))===dig
 let record=null,active=null
@@ -98,15 +539,18 @@ $('access').onsubmit=async e=>{
  active=document.createElement('iframe')
  active.title='Medico · analiza przypadku'
  active.sandbox='allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox allow-modals allow-forms'
- active.srcdoc=new TextDecoder().decode(buf)
+ active.addEventListener('load',()=>indexSync.deliver())
+ active.srcdoc=indexSync.attach(new TextDecoder().decode(buf))
  $('work').append(active)
  }
  $('gate').hidden=true;$('work').hidden=false;display()
+ indexSync.open(buf).catch(()=>indexSync.failed())
  }catch{fail('Nie udało się odblokować. Sprawdź hasło i pamięć urządzenia.')}
  finally{$('enter').disabled=false}
 }
 function lock(){
  if(!active||$('work').hidden)return
+ $('updates').close()
  $('work').hidden=true;$('gate').hidden=false;display()
  $('intro').textContent='Formularz pozostaje w pamięci do zamknięcia aplikacji. Odblokuj, aby wrócić.'
 }
@@ -117,8 +561,17 @@ document.addEventListener('visibilitychange',()=>{
  else if(away&&Date.now()-away>60000)lock()
 })
 window.addEventListener('pagehide',lock)
-$('remove').onclick=()=>{if(!active&&confirm('Usunąć lokalną aktywację? Do ponownego uruchomienia potrzebny będzie prywatny pakiet.')){localStorage.removeItem(store);record=null;display()}}
+$('remove').onclick=()=>{if(!active&&confirm('Usunąć lokalną aktywację? Do ponownego uruchomienia potrzebny będzie prywatny pakiet.')){localStorage.removeItem(store);indexSync.remove();record=null;display()}}
 if(location.protocol!=='file:'&&'serviceWorker' in navigator){
- navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('offline').textContent='Ekran startowy jest gotowy offline.').catch(()=>$('offline').textContent='Nie potwierdzono pracy offline.')
+ navigator.serviceWorker.register('./sw.js?v=mp1',{updateViaCache:'none'}).then(async reg=>{
+  await navigator.serviceWorker.ready
+  const worker=reg.installing||reg.waiting||reg.active
+  if(worker?.state!=='activated')await new Promise((resolve,reject)=>{
+   const check=()=>{if(worker.state==='activated')resolve();else if(worker.state==='redundant')reject()}
+   worker.addEventListener('statechange',check);check()
+  })
+  if(!worker.scriptURL.endsWith('sw.js?v=mp1'))throw Error()
+  $('offline').textContent='Ekran startowy jest gotowy offline.'
+ }).catch(()=>$('offline').textContent='Nie potwierdzono pracy offline.')
 }
 </script></body></html>
