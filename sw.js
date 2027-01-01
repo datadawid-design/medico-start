@@ -1,4 +1,4 @@
-const cacheName = 'medico-shell-2Ppj2CXGzFiy';
+const cacheName = 'medico-shell-dCmKFJWkzEfH';
 const assets = [
   './',
   './index.html',
