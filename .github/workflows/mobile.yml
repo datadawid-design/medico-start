@@ -1,0 +1,40 @@
+name: Medico - pakiet aktualizacji dla iPhone
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * 0'
+    - cron: '47 8 * * 0,1'
+permissions:
+  contents: write
+concurrency:
+  group: mobile-update
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare installation update
+        env:
+          MP_MOBILE_V1: ${{ secrets.MP_MOBILE_V1 }}
+          RETRY: ${{ github.event.schedule == '47 8 * * 0,1' }}
+        run: |
+          result=0
+          node .github/mobile.mjs || result=$?
+          if [ "$result" != 0 ] && [ "$result" != 2 ]; then exit "$result"; fi
+          echo "result=$result" >> "$GITHUB_ENV"
+      - name: Ship only the encrypted update
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- .github/mobile.dat
+          if ! git diff --cached --quiet; then
+            git commit -m "Medico: aktualizacja instalacyjna $(date -u +%F)"
+            git push origin HEAD:main
+          fi
+          exit "$result"
